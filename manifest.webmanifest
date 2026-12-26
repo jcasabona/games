@@ -1,0 +1,17 @@
+{
+  "name": "Casabona Games",
+  "short_name": "Games",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#2a1548",
+  "theme_color": "#2a1548",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
