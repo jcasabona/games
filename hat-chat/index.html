@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hat Chat</title>
+<meta name="claude:search" content="A party guessing game for a phone. Hold the phone to your forehead so everyone else can see the word on your hat, then guess it from their clues in 60 seconds. Tilt down for a right answer or up to skip, or use the buttons. Has word categories and a round score. Sunny yellow with a purple top hat.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ffc93c;--hat:#4b2a7b;--shade:#331b57;--band:#ff5d8f;--ink:#2a1548}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 17px/1.4 Nunito,system-ui,sans-serif;overflow-x:clip;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+h1,h2,.big,#word{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400}
+h1,h2{margin:0;font-size:46px;line-height:1.05;text-align:center}
+button,select{font:inherit;color:var(--ink);background:#fff;border:0;border-radius:16px;min-height:48px;padding:8px 16px}
+button{cursor:pointer}
+.big{min-height:76px;font-size:28px;background:var(--hat);color:#fff}
+:focus-visible{outline:4px solid var(--band);outline-offset:3px}
+[hidden]{display:none!important}
+main{min-height:100%;max-width:520px;margin:auto;padding:20px 16px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+main svg{width:100%;max-height:42vh}
+p{margin:0;text-align:center}
+label{display:flex;align-items:center;gap:12px}select{flex:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="home">
+<h1>Hat Chat</h1>
+<svg viewBox="0 0 400 270" aria-hidden="true">
+<ellipse cx="200" cy="246" rx="150" ry="14" fill="#e5a512"/>
+<path d="M112 38C140 24 260 24 288 38L272 205H128Z" fill="#4b2a7b"/>
+<path d="M232 28C255 30 276 33 288 38L272 205H222Z" fill="#331b57"/>
+<ellipse cx="200" cy="38" rx="88" ry="14" fill="#6b43a6"/>
+<path d="M121 130C160 144 240 144 279 130L272 198C240 212 160 212 128 198Z" fill="#ff5d8f"/>
+<path d="M24 204C60 178 110 196 128 198C160 212 240 212 272 198C290 196 340 178 376 204C350 252 50 252 24 204Z" fill="#4b2a7b"/>
+<path d="M24 204C60 236 340 236 376 204C350 252 50 252 24 204Z" fill="#331b57"/>
+<text x="200" y="185" text-anchor="middle" font-family="Lilita One,Arial Black,sans-serif" font-size="34" fill="#fff">guess me</text>
+</svg>
+<p id="how">Hold the phone to your forehead. Everyone else describes the word, and you guess.</p>
+<label for="cat">Words <select id="cat"></select></label>
+<button id="tilt" hidden>Turn on tilt controls</button>
+<button class="big" id="start">Start round</button>
+</main>
+
+<style>
+#play{position:fixed;inset:0;background:var(--hat);color:#fff;overflow:hidden}
+#play::before{content:"";position:absolute;inset:24% 0;background:var(--band)}
+#play.yes,#play.yes::before{background:#12823b}#play.no,#play.no::before{background:#b8470b}
+#word{position:absolute;inset:24% 4%;display:grid;place-content:center;text-align:center;line-height:1;text-wrap:balance;color:#fff;text-shadow:0 3px 0 #0005}
+#clock{position:absolute;top:5%;left:0;right:0;font-size:32px}
+#end{position:absolute;top:12px;left:16px;background:var(--shade);color:#fff}
+#btns{position:absolute;bottom:12px;left:16px;right:16px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(orientation:portrait) and (pointer:coarse){#play{inset:auto;top:0;left:100vw;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}}
+</style>
+<section id="play" hidden>
+<p id="clock" role="timer"></p><button id="end">End round</button>
+<div id="word"></div>
+<div id="btns"><button id="skip">Skip</button><button id="got">Got it</button></div>
+</section>
+
+<style>
+#list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#list li{padding:6px 14px;border-radius:12px;background:#fff}
+#list .no{background:none;text-decoration:line-through}
+</style>
+<main id="done" hidden>
+<h2 id="score"></h2>
+<ul id="list"></ul>
+<button class="big" id="again">Next player</button><button id="back">Change words</button>
+</main>
+<script>
+{
+const W={
+"Animals":"alligator,ant,bat,bear,beaver,bee,butterfly,camel,cat,caterpillar,chicken,cow,crab,deer,dog,dolphin,duck,eagle,elephant,fish,flamingo,fox,frog,giraffe,goat,gorilla,hamster,hedgehog,hippo,horse,jellyfish,kangaroo,koala,ladybug,lion,llama,lobster,monkey,mouse,octopus,ostrich,otter,owl,panda,parrot,peacock,penguin,pig,polar bear,porcupine,rabbit,raccoon,rhino,seal,shark,sheep,skunk,sloth,snail,snake,spider,squirrel,tiger,turkey,turtle,walrus,whale,wolf,worm,zebra",
+"Food":"apple,bacon,bagel,banana,birthday cake,blueberries,bread,broccoli,burrito,butter,candy cane,carrot,cereal,cheese,cheeseburger,cherry,chicken nuggets,chocolate,coconut,cookie,corn on the cob,cotton candy,cucumber,cupcake,donut,egg,french fries,garlic,grapes,gum,honey,hot dog,ice cream,jelly beans,ketchup,lasagna,lemon,lollipop,macaroni and cheese,marshmallow,meatball,milkshake,mushroom,noodles,onion,orange juice,pancakes,peanut butter,pickle,pineapple,pizza,popcorn,popsicle,pretzel,pumpkin pie,salad,sandwich,soup,spaghetti,steak,strawberry,sushi,taco,toast,waffle,watermelon",
+"Things at home":"alarm clock,backpack,balloon,bathtub,bed,bicycle,blanket,book,broom,bucket,camera,candle,ceiling fan,chair,couch,curtains,dishwasher,doorbell,eraser,flashlight,fork,garbage can,glasses,guitar,hairbrush,hammer,headphones,iron,jump rope,key,ladder,lamp,laundry basket,lawn mower,light bulb,mailbox,microwave,mirror,mop,necklace,oven,paint brush,pencil,piano,picture frame,pillow,plunger,refrigerator,remote control,rug,scissors,shoelace,shower,sink,soap,socks,spoon,stairs,stapler,tape,teapot,telephone,television,toaster,toilet paper,toothbrush,towel,umbrella,vacuum cleaner,window",
+"People and jobs":"acrobat,artist,astronaut,baby,babysitter,baker,ballerina,barber,bride,bus driver,butcher,carpenter,cashier,cheerleader,chef,clown,coach,cowboy,dentist,detective,doctor,dog walker,electrician,farmer,firefighter,fisherman,flight attendant,gardener,ghost,grandma,gymnast,judge,juggler,king,knight,librarian,lifeguard,magician,mail carrier,mermaid,neighbor,ninja,nurse,photographer,pilot,pirate,plumber,police officer,president,princess,race car driver,referee,robot,scientist,singer,snowman,surfer,surgeon,tailor,teacher,tour guide,truck driver,vampire,vet,waiter,witch,wizard,zookeeper",
+"Places":"airport,amusement park,aquarium,attic,bakery,bank,barn,basement,beach,bowling alley,bridge,bus stop,cabin,campground,car wash,castle,cave,church,classroom,desert,dentist's office,elevator,farm,fire station,forest,garage,gas station,grocery store,gym,hair salon,haunted house,hospital,hotel,ice rink,igloo,island,jungle,kitchen,laundromat,library,lighthouse,locker room,mountain,movie theater,museum,parking lot,pet store,pizza place,playground,post office,pyramid,restaurant,roof,school bus,shopping mall,ski slope,skyscraper,stadium,submarine,swimming pool,the moon,toy store,train station,treehouse,tunnel,volcano,waterfall,wedding,zoo",
+"Act it out":"arm wrestling,baking a cake,blowing bubbles,blowing out candles,bowling,brushing your teeth,building a snowman,chopping wood,climbing a tree,crying,dancing,digging a hole,directing traffic,driving,falling asleep,feeding ducks,fishing,flying a kite,folding laundry,getting a haircut,hiccuping,hitchhiking,hula hooping,ice skating,ironing,juggling,jumping rope,karate,knitting,laughing,lifting weights,making a bed,milking a cow,moonwalking,mowing the lawn,opening a present,paddling a canoe,painting a wall,parallel parking,petting a cat,playing drums,playing hide and seek,playing tennis,popping a balloon,pushing a shopping cart,raking leaves,riding a horse,riding a roller coaster,rowing a boat,running late,shoveling snow,singing in the shower,skateboarding,skiing,sleepwalking,snapping your fingers,sneezing,snoring,surfing,swatting a fly,swimming,taking a selfie,tiptoeing,tying your shoes,walking a dog,washing dishes,washing the car,whistling,winking,yawning"
+};
+const $=i=>document.getElementById(i),SECS=60,LEAD=3;
+let deck=[],deckCat='',log=[],live=false,busy=false,armed=false,clock,cur='',endAt,urls=[],lock;
+const player=new Audio(),ding=new Audio(),swoosh=new Audio();
+$('cat').innerHTML=['Everything',...Object.keys(W)].map(n=>`<option>${n}</option>`).join('');
+const show=id=>['home','play','done'].forEach(x=>$(x).hidden=x!==id);
+
+// Sounds are small WAV files made here; fill(add,rate) writes tones into one.
+function wav(secs,fill){
+  const R=16000,n=Math.ceil(secs*R),b=new ArrayBuffer(44+n*2),v=new DataView(b),d=new Int16Array(b,44);
+  const str=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  str(0,'RIFF');v.setUint32(4,36+n*2,true);str(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,R,true);v.setUint32(28,R*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,n*2,true);
+  fill((at,len,f,decay)=>{const s=Math.floor(at*R);for(let i=0;i<len*R&&s+i<n;i++)d[s+i]=15000*Math.exp(-i/R*decay)*Math.sign(Math.sin(2*Math.PI*f*i/R))});
+  const u=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));return u;
+}
+const T=LEAD+SECS;
+player.src=wav(T+1.6,a=>{for(let i=0;i<LEAD;i++)a(i,.1,440,20);a(LEAD,.3,880,8);for(let k=0;k<20;k++)a(T-10+k*.5,.07,820,50);a(T,.35,392,2);a(T+.4,.35,330,2);a(T+.8,.8,262,2)});
+ding.src=wav(.45,a=>{a(0,.12,880,6);a(.12,.33,1320,9)});
+swoosh.src=wav(.3,a=>{a(0,.12,330,6);a(.12,.18,247,9)});
+// Playing each once, muted, inside the tap lets phones play them later from a tilt.
+function unlock(a){a.muted=true;a.play().then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false})}
+function chime(a){a.currentTime=0;a.play().catch(()=>{})}
+
+function draw(){
+  const c=$('cat').value;
+  if(!deck.length||deckCat!==c){
+    deck=(c==='Everything'?Object.values(W):[W[c]]).join(',').split(',');deckCat=c;
+    for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+  }
+  return deck.pop();
+}
+function put(t){
+  const w=$('word');w.textContent=t;let s=Math.min(150,w.clientHeight*.62);
+  do{w.style.fontSize=s+'px';s*=.93}while(s>20&&(w.scrollWidth>w.clientWidth||w.scrollHeight>w.clientHeight));
+}
+function start(){
+  log=[];live=busy=armed=false;show('play');$('play').className='';put('Phone to your forehead');
+  player.currentTime=0;player.play().catch(()=>{});unlock(ding);unlock(swoosh);
+  try{navigator.wakeLock?.request('screen').then(l=>lock=l).catch(()=>{})}catch(e){}
+  endAt=performance.now()+T*1000;clearInterval(clock);clock=setInterval(tick,100);tick();
+}
+function tick(){
+  const left=Math.ceil((endAt-performance.now())/1000);
+  if(left<=0)return finish();
+  $('clock').textContent=left>SECS?left-SECS:left;
+  if(!live&&left<=SECS){live=true;cur=draw();put(cur)}
+}
+function mark(ok){
+  if(!live||busy)return;
+  busy=true;log.push([cur,ok]);$('play').className=ok?'yes':'no';put(ok?'Got it!':'Skip');chime(ok?ding:swoosh);
+  setTimeout(()=>{busy=false;if(!live)return;$('play').className='';cur=draw();put(cur)},700);
+}
+function finish(early){
+  clearInterval(clock);if(early===true)player.pause();
+  if(live&&!busy)log.push([cur,false]);
+  live=false;lock?.release?.().catch(()=>{});lock=null;
+  const n=log.filter(x=>x[1]).length;$('score').textContent=`${n} right!`;
+  $('list').innerHTML=log.map(([w,ok])=>`<li class="${ok?'yes':'no'}">${w}</li>`).join('');show('done');
+}
+// How far the screen faces up (1) or down (-1); near 0 when held to a forehead.
+let tilting=false;
+function tilt(e){
+  if(e.beta===null||e.gamma===null)return;
+  if(!tilting){tilting=true;$('btns').hidden=true;$('tilt').hidden=true;$('how').textContent='Hold the phone to your forehead. Everyone else describes the word, and you guess. Tilt down for got it, up to skip.'}
+  if(!live)return;
+  const up=Math.cos(e.beta*Math.PI/180)*Math.cos(e.gamma*Math.PI/180);
+  if(Math.abs(up)<.35)armed=true;
+  else if(armed&&!busy&&Math.abs(up)>.65){armed=false;mark(up<0)}
+}
+addEventListener('deviceorientation',tilt);
+const ask=window.DeviceOrientationEvent?.requestPermission;
+if(ask){$('tilt').hidden=false;$('tilt').onclick=()=>ask.call(DeviceOrientationEvent).then(r=>{if(r!=='granted')throw 0;$('tilt').hidden=true}).catch(()=>{$('tilt').hidden=true;$('how').textContent='Tilt is not available here, so use the buttons. Everyone else describes the word, and you guess.'})}
+$('start').onclick=$('again').onclick=start;$('back').onclick=()=>show('home');$('end').onclick=()=>finish(true);
+$('got').onclick=()=>mark(true);$('skip').onclick=()=>mark(false);
+addEventListener('resize',()=>{if(!$('play').hidden)put($('word').textContent)});
+}
+</script>
+</body>
+</html>
