@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hot Air</title>
+<meta name="description" content="A quick debate party game. Argue for or against a silly topic while a judge picks the winner.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/house-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Games">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@700;900&display=swap">
+<style>
+:root{color-scheme:light;--sky:#8fd6f7;--ink:#17324d;--for:#e5482f;--con:#6a3fb5}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(#8fd6f7,#d9f3fb) fixed;color:var(--ink);font:700 17px/1.4 Nunito,system-ui,sans-serif;overflow-x:clip;touch-action:manipulation}
+main{min-height:100%;max-width:520px;margin:auto;padding:16px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+h1,h2,#clock,.topic{font-family:"Titan One","Arial Black",sans-serif;font-weight:400;line-height:1.1;margin:0;text-align:center}
+h1{font-size:46px}h2{font-size:32px}p{margin:0;text-align:center}
+button,select,input{font:inherit;color:var(--ink);background:#fff;border:0;border-radius:16px;min-height:48px;padding:8px 16px;width:100%}
+button{cursor:pointer}.big{min-height:72px;font-size:23px;background:var(--ink);color:#fff}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+.back{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;min-height:48px;padding:8px 18px 8px 10px;border-radius:16px;background:var(--ink);color:#fff;text-decoration:none}
+#home>svg{height:min(28vh,220px)}
+#names{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.topic{font-size:32px;background:#fff;border-radius:24px;padding:26px 16px;text-wrap:balance}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sides>*{border-radius:20px;padding:14px 8px;text-align:center;color:#fff;font-size:20px;overflow-wrap:anywhere;min-height:76px}
+.f{background:var(--for)}.a{background:var(--con)}
+#clock{font-size:92px}
+#stage{border-radius:20px;padding:12px;color:#fff;font-size:22px;text-align:center}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}li{background:#fff;border-radius:12px;padding:6px 14px}
+</style>
+</head>
+<body>
+<main id="home">
+<a class="back" href="/"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All games</a>
+<h1>Hot Air</h1>
+<svg viewBox="0 0 360 250" aria-hidden="true"><g fill="#fff"><ellipse cx="60" cy="215" rx="58" ry="20"/><ellipse cx="300" cy="222" rx="64" ry="20"/><ellipse cx="182" cy="40" rx="34" ry="12"/></g><g id="b"><path d="M110 12C158 12 184 48 184 84C184 122 146 142 132 170H88C74 142 36 122 36 84C36 48 62 12 110 12Z" fill="#e5482f"/><path d="M110 12C134 40 138 120 122 170H98C82 120 86 40 110 12Z" fill="#ffc93c"/><path d="M92 170L97 196M128 170L123 196" stroke="#17324d" stroke-width="4"/><rect x="92" y="194" width="36" height="28" rx="6" fill="#9a5b2c"/></g><path d="M262 44C304 44 326 74 326 106C326 138 294 156 282 180H242C230 156 198 138 198 106C198 74 220 44 262 44Z" fill="#6a3fb5"/><path d="M262 44C283 70 286 138 273 180H251C238 138 241 70 262 44Z" fill="#ff9ec4"/><path d="M246 180L250 204M278 180L274 204" stroke="#17324d" stroke-width="4"/><rect x="245" y="202" width="34" height="26" rx="6" fill="#9a5b2c"/></svg>
+<p>One player argues for the topic, one argues against it, and a judge picks the winner. Roles change every round.</p>
+<label for="n">Players <select id="n"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+<div id="names"></div>
+<button class="big" id="start">Start game</button>
+</main>
+<main id="topic" hidden>
+<p id="judge"></p>
+<div class="topic" id="t"></div>
+<div class="sides"><div class="f">For<br><span class="fn"></span></div><div class="a">Against<br><span class="an"></span></div></div>
+<button class="big" id="go">Start the debate</button><button id="swap">Different topic</button>
+</main>
+<main id="talk" hidden>
+<div id="stage" role="status"></div>
+<div id="clock" role="timer"></div>
+<div class="topic" id="t2"></div>
+<button class="big" id="done1">Done talking</button>
+</main>
+<main id="ready" hidden>
+<h2 id="up"></h2><p id="upwhy"></p><button class="big" id="begin">Start the clock</button>
+</main>
+<main id="vote" hidden>
+<h2 id="ask"></h2><p id="t3"></p>
+<div class="sides"><button class="f" data-w="0">For<br><span class="fn"></span></button><button class="a" data-w="1">Against<br><span class="an"></span></button></div>
+</main>
+<main id="score" hidden>
+<h2 id="won"></h2><ul id="list"></ul>
+<button class="big" id="nextr">Next round</button><button id="quit">New game</button>
+</main>
+<script>
+{
+const T="A hot dog is a sandwich|Pineapple belongs on pizza|Cereal is a soup|Breakfast is the best meal of the day|Ketchup belongs on eggs|Cake is better than pie|The crust is the best part of bread|Ice cream is better in a cone than a cup|Pancakes beat waffles|Crunchy peanut butter beats smooth|Popcorn is a real dinner|Leftovers taste better than the first meal|Every meal should end with dessert|Soup is a drink|Raisins belong in cookies|Cats are better than dogs|Goldfish make great pets|A penguin would be the best roommate|Dinosaurs should be brought back|Squirrels are up to something|Pigeons deserve more respect|Dragons would be better pets than unicorns|Every town should have a petting zoo|Winter is better than summer|The beach beats the mountains|Rainy days are better than sunny days|Mondays should be part of the weekend|The weekend should be three days long|Halloween is better than a birthday|Holiday decorations should stay up all year|Snow days should be required by law|Naps should be mandatory for adults|Morning people have it better than night owls|Making your bed is a waste of time|Socks with sandals look great|Pajamas should be allowed everywhere|Hats should be worn indoors|Everyone should have a cape|Matching socks are overrated|Shoes should come off at the door|Homework should be banned|Recess should last two hours|Kids should pick what's for dinner|Kids should choose their own bedtime|Adults should have recess|Every school should teach cooking|Schools should start at noon|Handwriting still matters|Books are better than the movies made from them|Board games beat video games|Movie theaters should allow talking|Singing in public should be encouraged|Every party needs a theme|Karaoke is for everyone|Clowns are funny|It's fine to spoil the ending of a movie|Going to space would be boring|Being invisible is better than flying|Time travel would be a bad idea|Reading minds would ruin your life|It's better to be a giant than tiny|Robots should do all the chores|Talking to plants helps them grow|A treehouse beats a mansion|Everyone should live on a boat|Elevators need better conversation|The window seat is the best seat|Road trips are better than flying|Everyone should learn to juggle|Baseball is more exciting than football|Mini golf is a real sport|Everybody deserves a trophy|Losing is more useful than winning|Phones should be banned at dinner|Texting is better than calling|Handwritten letters should come back|Emails should have a word limit|Being early is as rude as being late|You should always eat the last slice|Re-gifting is perfectly fine|White lies are okay|Bubble baths beat showers|Folding laundry is relaxing|Everyone should have a theme song|A messy desk is a sign of genius|Bigfoot is just shy|The tooth fairy should pay more|Garden gnomes make a home classier|Balloons are the best decoration|Whistling should be taught in school".split('|');
+const STEPS=[[0,60,'Make your case.'],[1,60,'Make your case.'],[0,30,'Rebuttal: answer what you just heard.'],[1,30,'Rebuttal: get the last word.']];
+const $=i=>document.getElementById(i),all=(q,t)=>document.querySelectorAll(q).forEach(e=>e.textContent=t);
+let P=['','',''],score=[],r=0,step=0,deck=[],topic='',clock,url,lock;
+const player=new Audio();
+const show=id=>{['home','topic','talk','ready','vote','score'].forEach(x=>$(x).hidden=x!==id);scrollTo(0,0)};
+const name=i=>P[i%P.length]||`Player ${i%P.length+1}`,deb=()=>[r,r+1],judge=()=>r+2;
+try{const s=JSON.parse(localStorage.getItem('hotair'));if(Array.isArray(s)&&s.length>=3&&s.length<=8)P=s.map(x=>String(x).slice(0,14))}catch(e){}
+function names(){
+  $('n').value=P.length;
+  $('names').replaceChildren(...P.map((p,i)=>{const e=document.createElement('input');e.id='p'+i;e.maxLength=14;e.value=p;e.placeholder=`Player ${i+1}`;e.setAttribute('aria-label',`Player ${i+1} name`);e.autocomplete='off';e.oninput=()=>P[i]=e.value.trim();return e}));
+}
+$('n').onchange=()=>{const n=+$('n').value;P=Array.from({length:n},(_,i)=>P[i]||'');names()};
+function pick(){
+  if(!deck.length){deck=[...T];for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}}
+  topic=deck.pop();['t','t2','t3'].forEach(i=>$(i).textContent=topic);
+}
+function round(){pick();step=0;all('.fn',name(r));all('.an',name(r+1));$('judge').textContent=`${name(judge())} is the judge`;show('topic')}
+// One track per turn: silence, ticks for the last 10 seconds, then a horn. It starts inside the tap so phones allow it.
+function track(end){
+  const R=16000,n=Math.ceil((end+1.5)*R),b=new ArrayBuffer(44+n*2),v=new DataView(b),d=new Int16Array(b,44);
+  const str=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+  str(0,'RIFF');v.setUint32(4,36+n*2,true);str(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,R,true);v.setUint32(28,R*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,n*2,true);
+  const a=(at,len,f,k)=>{const s=Math.floor(at*R);for(let i=0;i<len*R&&s+i<n;i++)d[s+i]=14000*Math.exp(-i/R*k)*Math.sign(Math.sin(2*Math.PI*f*i/R))};
+  for(let k=0;k<10;k++)a(end-10+k,.07,760,50);a(end,.25,196,1);a(end+.32,.9,196,1.5);
+  return new Blob([b],{type:'audio/wav'});
+}
+function prep(){const [s,,why]=STEPS[step];$('up').textContent=`${name(deb()[s])}, you're ${s?'against':'for'}`;$('upwhy').textContent=`${why} ${STEPS[step][1]} seconds.`;show('ready')}
+function talk(){
+  const [s,secs]=STEPS[step],end=performance.now()+secs*1000;
+  if(url)URL.revokeObjectURL(url);player.src=url=URL.createObjectURL(track(secs));player.play().catch(()=>{});
+  try{navigator.wakeLock?.request('screen').then(l=>lock=l).catch(()=>{})}catch(e){}
+  $('stage').textContent=`${name(deb()[s])}: ${s?'against':'for'}`;$('stage').className=s?'a':'f';show('talk');
+  const tick=()=>{const left=Math.ceil((end-performance.now())/1000);$('clock').textContent=Math.max(0,left);if(left<=0)over()};
+  clearInterval(clock);clock=setInterval(tick,100);tick();
+}
+function over(early){
+  clearInterval(clock);if(early===true)player.pause();lock?.release?.().catch(()=>{});lock=null;
+  if(++step<STEPS.length)return prep();
+  $('ask').textContent=`${name(judge())}, who argued better?`;show('vote');
+}
+function board(w){
+  const i=deb()[w]%P.length;score[i]++;$('won').textContent=`${name(i)} wins the round!`;
+  $('list').replaceChildren(...score.map((s,k)=>[s,name(k)]).sort((a,b)=>b[0]-a[0]).map(([s,k])=>{const l=document.createElement('li');l.textContent=`${k}: ${s}`;return l}));show('score');
+}
+$('start').onclick=()=>{try{localStorage.setItem('hotair',JSON.stringify(P))}catch(e){}score=P.map(()=>0);r=0;round()};
+$('swap').onclick=pick;$('go').onclick=prep;$('begin').onclick=talk;$('done1').onclick=()=>over(true);
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>board(+b.dataset.w));
+$('nextr').onclick=()=>{r=(r+1)%P.length;round()};$('quit').onclick=()=>{names();show('home')};
+names();
+}
+</script>
+</body>
+</html>

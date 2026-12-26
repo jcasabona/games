@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Then & When</title>
+<meta name="description" content="A before-or-after history game for one to six players.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/house-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Games">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Rubik:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#c93d2b;--deep:#8d2418;--cream:#fff1d8;--ink:#3b110b;--teal:#0d6f70}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:500 17px/1.4 Rubik,system-ui,sans-serif;overflow-x:clip;touch-action:manipulation}
+main{min-height:100%;max-width:520px;margin:auto;padding:16px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+h1,h2,.year{font-family:Chango,"Arial Black",sans-serif;font-weight:400;line-height:1.1;margin:0;text-align:center}
+h1{font-size:36px}h2{font-size:30px}p{margin:0;text-align:center}
+button,select{font:inherit;font-weight:700;color:var(--ink);background:var(--cream);border:0;border-radius:14px;min-height:48px;padding:8px 16px}
+button{cursor:pointer}.big{min-height:76px;font-size:24px}
+:focus-visible{outline:4px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+.back{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;min-height:48px;padding:8px 18px 8px 10px;border-radius:14px;background:var(--deep);color:#fff;font-weight:700;text-decoration:none}
+label{display:flex;align-items:center;gap:12px}select{flex:1}
+#home>svg{height:min(32vh,240px)}
+.bar{display:flex;justify-content:space-between;font-weight:700}
+.card{border-radius:20px;padding:20px 16px;text-align:center;background:var(--deep)}
+.year{font-size:44px}
+#new{background:var(--cream);color:var(--ink);min-height:170px;display:flex;flex-direction:column;justify-content:center;font-size:23px;font-weight:700;line-height:1.25}
+#new .year{color:var(--bg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#said{font-weight:700;font-size:20px}
+ol{list-style:none;margin:0;padding:0 0 0 22px;border-left:5px solid var(--cream)}
+li{position:relative;padding:5px 0}li::before{content:"";position:absolute;left:-32px;top:11px;width:15px;height:15px;border-radius:50%;background:var(--cream)}
+li.no::before{background:var(--ink)}li.anchor{font-weight:700}li.anchor::before{background:#ffc93c}
+</style>
+</head>
+<body>
+<main id="home">
+<a class="back" href="/"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All games</a>
+<h1>Then & When</h1>
+<svg viewBox="0 0 300 300" aria-hidden="true"><ellipse cx="150" cy="284" rx="100" ry="10" fill="#8d2418"/><path d="M88 46H212C212 110 166 126 166 150C166 174 212 190 212 254H88C88 190 134 174 134 150C134 126 88 110 88 46Z" fill="#bfe6e0"/><path d="M101 88H199C190 118 160 128 156 150H144C140 128 110 118 101 88Z" fill="#ffc93c"/><path d="M147 150h6v70h-6z" fill="#ffc93c"/><path d="M96 254C100 226 130 212 150 208C170 212 200 226 204 254Z" fill="#ffc93c"/><path d="M104 60C106 90 122 108 134 122" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><rect x="70" y="22" width="160" height="26" rx="10" fill="#fff1d8"/><rect x="70" y="252" width="160" height="26" rx="10" fill="#fff1d8"/></svg>
+<p>You get one event and its year. Did each new event happen before it or after it?</p>
+<label for="n">Players <select id="n"><option value="1">1 (10 events)</option><option value="2">2 (5 events each)</option><option value="3">3 (5 events each)</option><option value="4">4 (5 events each)</option><option value="5">5 (5 events each)</option><option value="6">6 (5 events each)</option></select></label>
+<button class="big" id="start">Start game</button>
+</main>
+<main id="play" hidden>
+<div class="bar"><span id="who"></span><span id="count"></span></div>
+<div class="card"><div class="year" id="ay"></div><div id="at"></div></div>
+<div class="card" id="new" aria-live="polite"><div id="ey" class="year"></div><div id="et"></div></div>
+<p id="said" role="status"></p>
+<div class="two" id="pick"><button class="big" id="before">Before</button><button class="big" id="after">After</button></div>
+<button class="big" id="next" hidden>Next event</button>
+</main>
+<main id="done" hidden>
+<h2 id="result"></h2><p id="scores"></p>
+<ol id="line"></ol>
+<button class="big" id="again">Play again</button><button id="change">Change players</button>
+</main>
+<script>
+{
+const E=[[-776,"First recorded ancient Olympic Games"],[-44,"Julius Caesar is assassinated"],[79,"Mount Vesuvius buries Pompeii"],[1066,"The Battle of Hastings"],[1215,"King John agrees to Magna Carta"],[1271,"Marco Polo sets out for Asia"],[1431,"Joan of Arc dies"],[1453,"Constantinople falls to the Ottomans"],[1492,"Columbus first reaches the Americas"],[1512,"Michelangelo finishes the Sistine Chapel ceiling"],[1517,"Martin Luther writes his Ninety-five Theses"],[1519,"Magellan's expedition sets sail"],[1564,"William Shakespeare is born"],[1588,"England defeats the Spanish Armada"],[1607,"Jamestown is founded"],[1620,"The Mayflower reaches America"],[1666,"The Great Fire of London"],[1687,"Newton publishes his laws of motion"],[1773,"The Boston Tea Party"],[1776,"The Declaration of Independence is adopted"],[1783,"People first fly in a hot air balloon"],[1787,"The U.S. Constitution is signed"],[1789,"George Washington becomes president"],[1789,"The Bastille is stormed"],[1791,"The Bill of Rights is ratified"],[1803,"The Louisiana Purchase"],[1804,"Lewis and Clark's expedition sets out"],[1814,"Francis Scott Key writes what becomes the U.S. national anthem"],[1815,"Napoleon loses at Waterloo"],[1818,"Frankenstein is published"],[1825,"The Erie Canal opens"],[1836,"The Battle of the Alamo"],[1843,"A Christmas Carol is published"],[1844,"Samuel Morse sends \"What hath God wrought\" by telegraph"],[1848,"Gold is found at Sutter's Mill"],[1851,"Moby-Dick is published"],[1859,"Darwin publishes On the Origin of Species"],[1861,"The U.S. Civil War begins"],[1863,"Lincoln gives the Gettysburg Address"],[1869,"The first U.S. transcontinental railroad is finished"],[1869,"The Suez Canal opens"],[1871,"The Great Chicago Fire"],[1872,"Yellowstone becomes a national park"],[1876,"Alexander Graham Bell patents the telephone"],[1877,"Edison invents the phonograph"],[1883,"The Brooklyn Bridge opens"],[1886,"The Statue of Liberty is dedicated"],[1889,"The Eiffel Tower opens"],[1891,"Basketball is invented"],[1896,"First modern Olympic Games"],[1897,"Dracula is published"],[1901,"First Nobel Prizes are awarded"],[1903,"The Wright brothers fly at Kitty Hawk"],[1903,"First Tour de France"],[1906,"The great San Francisco earthquake"],[1908,"Ford introduces the Model T"],[1911,"Explorers first reach the South Pole"],[1912,"The Titanic sinks"],[1914,"The Panama Canal opens"],[1914,"World War I begins"],[1920,"The 19th Amendment gives U.S. women the vote"],[1922,"King Tut's tomb is found"],[1923,"The original Yankee Stadium opens"],[1927,"Lindbergh flies solo across the Atlantic"],[1928,"Alexander Fleming discovers penicillin"],[1929,"First Academy Awards ceremony"],[1929,"The Wall Street crash"],[1930,"Pluto is discovered"],[1930,"First men's soccer World Cup"],[1931,"The Empire State Building opens"],[1932,"Amelia Earhart flies solo across the Atlantic"],[1933,"Prohibition ends in the U.S."],[1937,"The Golden Gate Bridge opens"],[1938,"Orson Welles's War of the Worlds radio broadcast"],[1939,"The Wizard of Oz opens in theaters"],[1939,"World War II begins in Europe"],[1944,"D-Day"],[1945,"The United Nations is founded"],[1947,"Jackie Robinson joins the Brooklyn Dodgers"],[1947,"Chuck Yeager breaks the sound barrier"],[1952,"Elizabeth II becomes queen"],[1953,"Hillary and Tenzing Norgay summit Everest"],[1953,"Watson and Crick describe DNA's double helix"],[1955,"Disneyland opens"],[1955,"Rosa Parks refuses to give up her bus seat"],[1957,"Sputnik is launched"],[1958,"NASA is created"],[1959,"Alaska and Hawaii become states"],[1961,"Yuri Gagarin becomes the first person in space"],[1961,"The Berlin Wall goes up"],[1963,"Martin Luther King Jr. speaks at the March on Washington"],[1964,"The Beatles first play The Ed Sullivan Show"],[1964,"The Civil Rights Act becomes law"],[1967,"First Super Bowl"],[1967,"First human heart transplant"],[1969,"People walk on the Moon"],[1969,"Woodstock"],[1970,"First Earth Day"],[1971,"Walt Disney World opens"],[1972,"The video game Pong is released"],[1974,"Richard Nixon resigns"],[1975,"Microsoft is founded"],[1976,"Apple is founded"],[1977,"The first Star Wars film opens"],[1979,"Sony releases the Walkman"],[1980,"Mount St. Helens erupts"],[1980,"Pac-Man is released"],[1981,"MTV goes on the air"],[1981,"First space shuttle launch"],[1984,"Apple releases the Macintosh"],[1985,"The Titanic wreck is found"],[1986,"The Chernobyl disaster"],[1989,"The Berlin Wall opens"],[1990,"The Hubble Space Telescope is launched"],[1990,"Nelson Mandela is freed from prison"],[1991,"The Soviet Union breaks up"],[1994,"The Channel Tunnel opens"],[1996,"Dolly the cloned sheep is born"],[1997,"The first Harry Potter book is published"],[1998,"Google is founded"],[2000,"The first crew moves into the International Space Station"],[2001,"Wikipedia launches"],[2001,"Apple releases the iPod"],[2004,"Facebook launches"],[2005,"YouTube launches"],[2006,"Twitter launches"],[2007,"Apple releases the first iPhone"],[2008,"Barack Obama is elected president"],[2009,"The Miracle on the Hudson"],[2010,"Instagram launches"],[2011,"The last space shuttle flight"],[2012,"The Higgs boson discovery is announced"],[2012,"The Curiosity rover lands on Mars"],[2015,"A spacecraft first flies past Pluto"],[2016,"The Cubs end a 108-year title drought"],[2019,"First image of a black hole is released"],[2021,"The Perseverance rover lands on Mars"],[2022,"ChatGPT is released"],[2022,"The Webb telescope's first full-color images are released"]];
+const $=i=>document.getElementById(i),yr=y=>y<0?`${-y} BC`:y<1000?`AD ${y}`:`${y}`;
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+let n=1,turn=0,total=10,scores=[],anchor,cur,used=[],log=[],recent=[];
+const show=id=>{['home','play','done'].forEach(x=>$(x).hidden=x!==id);scrollTo(0,0)};
+function start(){
+  n=+$('n').value;total=n===1?10:n*5;turn=0;scores=Array(n).fill(0);log=[];
+  // Anchor near the middle, so both answers stay possible all game.
+  const pool=E.slice(30,-30).filter(e=>!recent.includes(e));anchor=rand(pool.length?pool:E.slice(30,-30));
+  recent=[anchor,...recent].slice(0,8);used=[anchor];
+  $('ay').textContent=yr(anchor[0]);$('at').textContent=anchor[1];show('play');deal();
+}
+function deal(){
+  const before=Math.random()<.5;
+  cur=rand(E.filter(e=>!used.includes(e)&&(before?e[0]<anchor[0]:e[0]>anchor[0])));used.push(cur);
+  $('who').textContent=n===1?`Score ${scores[0]}`:`Player ${turn%n+1}'s turn`;$('count').textContent=`${turn+1} of ${total}`;
+  $('ey').textContent='';$('et').textContent=cur[1];$('said').textContent=`Before or after ${yr(anchor[0])}?`;
+  $('pick').hidden=false;$('next').hidden=true;
+}
+function answer(after){
+  if($('pick').hidden)return;
+  const ok=after===(cur[0]>anchor[0]);if(ok)scores[turn%n]++;log.push([cur,ok]);
+  $('ey').textContent=yr(cur[0]);$('said').textContent=ok?'Right!':`Nope, it was ${cur[0]>anchor[0]?'after':'before'}.`;
+  if(n===1)$('who').textContent=`Score ${scores[0]}`;
+  $('pick').hidden=true;$('next').hidden=false;$('next').textContent=turn+1<total?'Next event':'See results';
+}
+function next(){
+  if(++turn<total)return deal();
+  const top=Math.max(...scores),win=scores.map((s,i)=>s===top?i+1:0).filter(Boolean);
+  $('result').textContent=n===1?`${top} out of ${total}`:win.length===1?`Player ${win[0]} wins!`:`Tie: players ${win.join(' and ')}`;
+  $('scores').textContent=n===1?'':scores.map((s,i)=>`Player ${i+1}: ${s}`).join(' · ');
+  $('line').replaceChildren(...[[anchor,null],...log].sort((a,b)=>a[0][0]-b[0][0]).map(([e,ok])=>{const l=document.createElement('li');l.className=ok===null?'anchor':ok?'yes':'no';l.textContent=`${yr(e[0])}: ${e[1]}${ok===false?' (missed)':''}`;return l}));
+  show('done');
+}
+$('start').onclick=$('again').onclick=start;$('before').onclick=()=>answer(false);$('after').onclick=()=>answer(true);$('next').onclick=next;$('change').onclick=()=>show('home');
+}
+</script>
+</body>
+</html>
